@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Serenity — AI Meditation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0e0c1a;
+  --ink2: #2a2540;
+  --ink3: #4a4568;
+  --mist: #f4f2f8;
+  --mist2: #e8e4f3;
+  --mist3: #d4cee8;
+  --sage: #5a7a6a;
+  --sage-l: #8aaa9a;
+  --gold: #c4a55a;
+  --gold-l: #e8c87a;
+  --rose: #c4707a;
+  --violet: #7a5a9a;
+  --violet-l: #a07ac0;
+  --night: #0a0818;
+  --night2: #120f28;
+  --night3: #1e1a38;
+  --moon: #e0daf0;
+  --moon2: #b8b0d8;
+  --r: 16px;
+  --r2: 24px;
+  --r3: 32px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--night); }
+body { font-family: 'DM Sans', sans-serif; color: var(--moon); position: relative; }
+
+/* APP SHELL */
+#app {
+  width: 100%;
+  max-width: 420px;
+  height: 100dvh;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
+}
+
+/* SCREEN SYSTEM */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  transform: translateX(20px);
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+.screen.slide-out {
+  opacity: 0;
+  transform: translateX(-20px);
+  pointer-events: none;
+}
+
+/* SCROLLABLE CONTENT */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* TYPOGRAPHY */
+.serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 2.6rem; line-height: 1.15; letter-spacing: -0.01em; }
+h2 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 1.8rem; line-height: 1.2; }
+h3 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 1.3rem; }
+
+/* BUTTONS */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px 28px; border-radius: 100px; font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 500; letter-spacing: 0.02em;
+  cursor: pointer; border: none; transition: all 0.2s ease; outline: none;
+  -webkit-user-select: none; user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, #7a5a9a, #5a6aaa);
+  color: #fff; box-shadow: 0 4px 20px rgba(122,90,154,0.4);
+}
+.btn-primary:hover { box-shadow: 0 6px 28px rgba(122,90,154,0.55); }
+.btn-ghost {
+  background: rgba(255,255,255,0.08);
+  color: var(--moon); border: 1px solid rgba(255,255,255,0.12);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.12); }
+.btn-outline {
+  background: transparent; color: var(--moon2);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.btn-full { width: 100%; }
+.btn-sm { padding: 9px 20px; font-size: 0.8rem; }
+
+/* INPUTS */
+.input-group { position: relative; margin-bottom: 14px; }
+.input-group label {
+  display: block; font-size: 0.75rem; font-weight: 500; color: var(--moon2);
+  margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.input-group input, .input-group select {
+  width: 100%; padding: 13px 16px; border-radius: var(--r);
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--moon); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s ease;
+  -webkit-appearance: none; appearance: none;
+}
+.input-group input:focus, .input-group select:focus {
+  border-color: rgba(122,90,154,0.6);
+  background: rgba(255,255,255,0.08);
+}
+.input-group input::placeholder { color: var(--moon2); opacity: 0.5; }
+
+/* CARDS */
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--r2);
+  padding: 20px;
+  backdrop-filter: blur(10px);
+}
+
+/* BOTTOM NAV */
+#bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 72px; background: rgba(10,8,24,0.95);
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: none; align-items: center; justify-content: space-around;
+  padding: 0 8px;
+  backdrop-filter: blur(20px);
+  z-index: 100;
+}
+#bottom-nav.visible { display: flex; }
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 16px; border-radius: 12px; cursor: pointer;
+  transition: all 0.2s ease; flex: 1;
+}
+.nav-item svg { width: 22px; height: 22px; transition: all 0.2s ease; }
+.nav-item span { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.03em; color: var(--moon2); transition: color 0.2s; }
+.nav-item.active span { color: var(--violet-l); }
+.nav-item.active svg { stroke: var(--violet-l); }
+.nav-item svg { stroke: var(--moon2); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* STATUS BAR */
+.status-bar {
+  height: 44px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; font-size: 0.75rem; color: var(--moon2); flex-shrink: 0;
+}
+.status-time { font-weight: 500; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+
+/* CHIPS */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 100px; font-size: 0.78rem; font-weight: 400;
+  cursor: pointer; transition: all 0.2s ease; border: 1px solid transparent;
+  -webkit-user-select: none; user-select: none;
+}
+.chip-neutral { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.1); color: var(--moon2); }
+.chip-active { background: rgba(122,90,154,0.25); border-color: rgba(160,122,192,0.5); color: var(--violet-l); }
+
+/* MOOD EMOJIS */
+.mood-row { display: flex; gap: 8px; justify-content: space-between; }
+.mood-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 4px; border-radius: var(--r); cursor: pointer;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.2s ease; -webkit-user-select: none; user-select: none;
+}
+.mood-btn .emoji { font-size: 1.4rem; }
+.mood-btn .label { font-size: 0.6rem; color: var(--moon2); text-align: center; font-weight: 500; }
+.mood-btn.selected { background: rgba(122,90,154,0.2); border-color: rgba(160,122,192,0.4); }
+.mood-btn:active { transform: scale(0.95); }
+
+/* PROGRESS RING */
+.progress-ring { position: relative; }
+.progress-ring svg { transform: rotate(-90deg); }
+.progress-ring-text {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+/* BREATHING CIRCLE */
+@keyframes breathe-in {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.35); opacity: 1; }
+}
+@keyframes breathe-out {
+  0% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.6; }
+}
+@keyframes breathe-hold {
+  0%, 100% { transform: scale(1.35); opacity: 1; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes shimmer { 0%{opacity:0.4} 50%{opacity:0.8} 100%{opacity:0.4} }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+@keyframes wave { 0%,100%{transform:scaleY(0.4)} 50%{transform:scaleY(1)} }
+@keyframes streak-bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+.fade-in-up { animation: fadeInUp 0.5s ease forwards; }
+
+/* STAR RATING */
+.stars { display: flex; gap: 6px; }
+.star {
+  font-size: 1.6rem; cursor: pointer; transition: transform 0.15s ease;
+  opacity: 0.4; filter: grayscale(1);
+}
+.star.lit { opacity: 1; filter: none; }
+.star:active { transform: scale(1.2); }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(30,26,56,0.95); border: 1px solid rgba(255,255,255,0.12);
+  color: var(--moon); padding: 10px 20px; border-radius: 100px;
+  font-size: 0.82rem; font-weight: 500; backdrop-filter: blur(20px);
+  opacity: 0; transition: all 0.3s ease; z-index: 9999; white-space: nowrap;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px); z-index: 500;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  width: 100%; max-width: 420px; background: var(--night3);
+  border-top-left-radius: 28px; border-top-right-radius: 28px;
+  padding: 28px 24px 40px; border-top: 1px solid rgba(255,255,255,0.1);
+  transform: translateY(40px); transition: transform 0.3s ease;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin: 0 auto 24px; }
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.see-all { font-size: 0.78rem; color: var(--violet-l); cursor: pointer; }
+
+/* SESSION CARD */
+.session-card {
+  position: relative; border-radius: var(--r2); overflow: hidden;
+  cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  -webkit-user-select: none; user-select: none;
+}
+.session-card:active { transform: scale(0.97); }
+.session-card-bg {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 16px;
+}
+.session-cat-badge {
+  display: inline-flex; align-items: center; padding: 4px 10px;
+  border-radius: 100px; font-size: 0.68rem; font-weight: 500;
+  background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.04em;
+  text-transform: uppercase; margin-bottom: 8px; width: fit-content;
+}
+.session-card h3 { font-size: 1.1rem; color: #fff; margin-bottom: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+.session-meta { font-size: 0.75rem; color: rgba(255,255,255,0.7); display: flex; gap: 12px; }
+
+/* WAVEFORM */
+.waveform { display: flex; align-items: center; gap: 3px; height: 24px; }
+.wave-bar {
+  width: 3px; border-radius: 2px; background: rgba(255,255,255,0.4);
+  animation: wave 1.2s ease-in-out infinite;
+}
+.wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; }
+.wave-bar:nth-child(6) { animation-delay: 0.2s; }
+.wave-bar:nth-child(7) { animation-delay: 0.1s; }
+
+/* BADGE */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 500; }
+.badge-gold { background: rgba(196,165,90,0.2); border: 1px solid rgba(196,165,90,0.3); color: var(--gold); }
+.badge-sage { background: rgba(90,122,106,0.2); border: 1px solid rgba(90,122,106,0.3); color: var(--sage-l); }
+.badge-violet { background: rgba(122,90,154,0.2); border: 1px solid rgba(122,90,154,0.3); color: var(--violet-l); }
+.badge-rose { background: rgba(196,112,122,0.2); border: 1px solid rgba(196,112,122,0.3); color: #e09098; }
+
+/* STREAK COUNTER */
+.streak-display {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+}
+
+/* INSIGHT CARD */
+.insight-card {
+  background: linear-gradient(135deg, rgba(122,90,154,0.15), rgba(90,106,170,0.15));
+  border: 1px solid rgba(160,122,192,0.25); border-radius: var(--r2); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.insight-card::before {
+  content: ''; position: absolute; top: -20px; right: -20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(122,90,154,0.15);
+}
+
+/* PROGRESS BAR */
+.prog-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--violet), var(--violet-l)); transition: width 0.8s ease; }
+
+/* MINI CHART */
+.mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 60px; }
+.chart-bar {
+  flex: 1; border-radius: 4px 4px 0 0; background: rgba(122,90,154,0.3);
+  transition: height 0.5s ease; cursor: pointer; position: relative;
+  min-height: 4px;
+}
+.chart-bar.today { background: linear-gradient(180deg, var(--violet-l), var(--violet)); }
+.chart-bar:hover { background: rgba(160,122,192,0.5); }
+.chart-labels { display: flex; gap: 4px; margin-top: 6px; }
+.chart-label { flex: 1; text-align: center; font-size: 0.62rem; color: var(--moon2); }
+
+/* AVATAR */
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 500; font-size: 0.9rem; flex-shrink: 0;
+}
+
+/* AI TYPING */
+.ai-thinking { display: flex; gap: 5px; align-items: center; padding: 8px 0; }
+.ai-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--violet-l); animation: shimmer 1.4s infinite;
+}
+.ai-dot:nth-child(2) { animation-delay: 0.2s; }
+.ai-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* CALENDAR HEATMAP */
+.heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.heat-cell {
+  aspect-ratio: 1; border-radius: 4px; background: rgba(255,255,255,0.05);
+  transition: background 0.3s ease; cursor: default;
+}
+.heat-cell.l1 { background: rgba(122,90,154,0.2); }
+.heat-cell.l2 { background: rgba(122,90,154,0.4); }
+.heat-cell.l3 { background: rgba(160,122,192,0.6); }
+.heat-cell.l4 { background: var(--violet-l); }
+
+/* PLAYER SPECIFIC */
+.player-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #120f28 0%, #1e1238 40%, #0f1a28 100%);
+  z-index: 0;
+}
+.player-orb {
+  position: absolute; border-radius: 50%; filter: blur(60px);
+  animation: float 6s ease-in-out infinite;
+}
+
+/* SCROLL INDICATOR */
+.scroll-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); }
+.scroll-dot.active { background: var(--violet-l); width: 16px; border-radius: 3px; }
+
+/* SOCIAL BUTTONS */
+.social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 13px; border-radius: var(--r);
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--moon); font-size: 0.88rem; font-weight: 400;
+  cursor: pointer; transition: all 0.2s ease; margin-bottom: 10px;
+  font-family: 'DM Sans', sans-serif;
+}
+.social-btn:hover { background: rgba(255,255,255,0.1); }
+.social-btn:active { transform: scale(0.98); }
+
+/* SLIDER */
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  border-radius: 2px; background: rgba(255,255,255,0.12); outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* LOADING SPINNER */
+.spinner { width: 28px; height: 28px; border: 2px solid rgba(255,255,255,0.1); border-top-color: var(--violet-l); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+/* DIVIDER */
+.divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+.divider-line { flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+.divider-text { font-size: 0.75rem; color: var(--moon2); }
+
+/* GOAL CARD */
+.goal-card {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 18px 12px; border-radius: var(--r2); cursor: pointer;
+  background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08);
+  transition: all 0.2s ease; -webkit-user-select: none; user-select: none;
+  text-align: center;
+}
+.goal-card.selected { background: rgba(122,90,154,0.2); border-color: rgba(160,122,192,0.5); }
+.goal-card:active { transform: scale(0.96); }
+.goal-icon { font-size: 1.8rem; }
+.goal-label { font-size: 0.82rem; font-weight: 500; }
+.goal-sub { font-size: 0.7rem; color: var(--moon2); line-height: 1.4; }
+
+/* CATEGORY FILTER */
+.cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.cat-scroll::-webkit-scrollbar { display: none; }
+
+/* NOTIFICATION ITEM */
+.notif-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.notif-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.notif-body { flex: 1; }
+.notif-title { font-size: 0.88rem; font-weight: 500; margin-bottom: 3px; }
+.notif-text { font-size: 0.78rem; color: var(--moon2); line-height: 1.4; }
+.notif-time { font-size: 0.7rem; color: var(--moon2); margin-top: 4px; opacity: 0.7; }
+
+/* ADMIN */
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.admin-table th { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--moon2); font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.admin-table td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+.admin-table tr:last-child td { border-bottom: none; }
+
+/* TOGGLE */
+.toggle { position: relative; width: 44px; height: 26px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: rgba(255,255,255,0.12); border-radius: 13px; transition: 0.3s; cursor: pointer; }
+.toggle-slider::before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s; }
+.toggle input:checked + .toggle-slider { background: var(--violet); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+/* MENU LIST */
+.menu-item { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+.menu-item:last-child { border-bottom: none; }
+.menu-item-left { display: flex; align-items: center; gap: 14px; }
+.menu-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.menu-label { font-size: 0.9rem; }
+.menu-sub { font-size: 0.75rem; color: var(--moon2); margin-top: 1px; }
+.menu-arrow { color: var(--moon2); font-size: 0.8rem; }
+
+/* AI CHAT BUBBLE */
+.ai-bubble {
+  background: rgba(122,90,154,0.15); border: 1px solid rgba(160,122,192,0.2);
+  border-radius: 16px 16px 16px 4px; padding: 14px 16px; font-size: 0.88rem;
+  line-height: 1.6; color: var(--moon); font-style: italic;
+  font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+}
+
+/* UPLOAD ZONE */
+.upload-zone {
+  border: 2px dashed rgba(255,255,255,0.15); border-radius: var(--r2);
+  padding: 32px; text-align: center; cursor: pointer;
+  transition: all 0.2s ease;
+}
+.upload-zone:hover { border-color: rgba(160,122,192,0.4); background: rgba(122,90,154,0.05); }
+.upload-zone input { display: none; }
+
+/* MEDITATION CATEGORY COLORS */
+.cat-sleep { background: linear-gradient(135deg, #1a2a4a, #0f1a38); }
+.cat-stress { background: linear-gradient(135deg, #2a1a3a, #1a1028); }
+.cat-focus { background: linear-gradient(135deg, #1a2a1a, #0f1f18); }
+.cat-anxiety { background: linear-gradient(135deg, #3a1a1a, #28100f); }
+.cat-breathwork { background: linear-gradient(135deg, #1a2a3a, #0f1828); }
+
+/* GRADIENT TEXT */
+.grad-text {
+  background: linear-gradient(135deg, #c0a0e8, #8090d8, #a0c0c8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: SPLASH
+  ═══════════════════════════════════════════ -->
+  <div id="screen-splash" class="screen active">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--night)">
+      <!-- Orbs -->
+      <div style="position:absolute;top:15%;left:10%;width:200px;height:200px;border-radius:50%;background:rgba(122,90,154,0.15);filter:blur(60px);animation:float 7s ease-in-out infinite"></div>
+      <div style="position:absolute;bottom:20%;right:5%;width:160px;height:160px;border-radius:50%;background:rgba(90,106,170,0.12);filter:blur(50px);animation:float 9s ease-in-out infinite reverse"></div>
+      <div style="position:absolute;top:50%;left:50%;width:280px;height:280px;border-radius:50%;background:rgba(122,90,154,0.06);filter:blur(80px);transform:translate(-50%,-50%)"></div>
+
+      <!-- Logo -->
+      <div style="position:relative;z-index:1;text-align:center;animation:fadeInUp 1s ease 0.3s both">
+        <div style="width:90px;height:90px;margin:0 auto 24px;position:relative">
+          <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+            <circle cx="45" cy="45" r="44" stroke="rgba(160,122,192,0.3)" stroke-width="1"/>
+            <circle cx="45" cy="45" r="36" stroke="rgba(160,122,192,0.2)" stroke-width="0.5"/>
+            <!-- Lotus petals -->
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.6)" transform="rotate(0 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.5)" transform="rotate(45 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.5)" transform="rotate(90 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.5)" transform="rotate(135 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.4)" transform="rotate(180 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.4)" transform="rotate(225 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.4)" transform="rotate(270 45 45)"/>
+            <ellipse cx="45" cy="36" rx="7" ry="14" fill="rgba(160,122,192,0.5)" transform="rotate(315 45 45)"/>
+            <circle cx="45" cy="45" r="8" fill="rgba(196,165,90,0.8)"/>
+            <circle cx="45" cy="45" r="4" fill="rgba(232,200,122,0.9)"/>
+          </svg>
+        </div>
+        <h1 style="color:#fff;margin-bottom:8px;font-size:3rem;letter-spacing:0.02em">Serenity</h1>
+        <p style="color:var(--moon2);font-size:0.9rem;letter-spacing:0.08em;text-transform:uppercase">AI Mindfulness Companion</p>
+      </div>
+
+      <!-- Breathing ring -->
+      <div style="position:absolute;bottom:15%;left:50%;transform:translateX(-50%);animation:fadeInUp 1s ease 0.8s both">
+        <div style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(160,122,192,0.4);animation:breathe-in 2s ease-in-out infinite alternate"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: LOGIN / SIGNUP
+  ═══════════════════════════════════════════ -->
+  <div id="screen-auth" class="screen">
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative">
+      <div style="position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:rgba(122,90,154,0.1);filter:blur(60px)"></div>
+      <div style="position:absolute;bottom:-40px;left:-40px;width:200px;height:200px;border-radius:50%;background:rgba(90,106,170,0.08);filter:blur(50px)"></div>
+
+      <div style="padding:48px 28px 0;flex-shrink:0">
+        <div style="text-align:center;margin-bottom:40px">
+          <div style="font-size:2rem;margin-bottom:12px">🪷</div>
+          <h2 style="margin-bottom:6px" class="grad-text">Welcome back</h2>
+          <p style="color:var(--moon2);font-size:0.85rem">Continue your mindfulness journey</p>
+        </div>
+
+        <!-- Tab toggle -->
+        <div style="display:flex;background:rgba(255,255,255,0.05);border-radius:12px;padding:4px;margin-bottom:28px">
+          <button id="tab-signin" onclick="switchTab('signin')" style="flex:1;padding:9px;border-radius:9px;border:none;background:rgba(122,90,154,0.4);color:#fff;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s">Sign In</button>
+          <button id="tab-signup" onclick="switchTab('signup')" style="flex:1;padding:9px;border-radius:9px;border:none;background:transparent;color:var(--moon2);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:400;cursor:pointer;transition:all 0.2s">Sign Up</button>
+        </div>
+      </div>
+
+      <div class="scroll-body" style="padding:0 28px 32px">
+        <!-- Sign In Form -->
+        <div id="form-signin">
+          <div class="input-group">
+            <label>Email address</label>
+            <input type="email" id="signin-email" placeholder="you@example.com" value="aisha@example.com">
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="signin-password" placeholder="••••••••" value="password123">
+          </div>
+          <div style="text-align:right;margin-bottom:20px">
+            <span onclick="showToast('Password reset email sent!')" style="font-size:0.78rem;color:var(--violet-l);cursor:pointer">Forgot password?</span>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doSignIn()" style="margin-bottom:20px">Sign in to Serenity</button>
+          <div class="divider"><div class="divider-line"></div><span class="divider-text">or continue with</span><div class="divider-line"></div></div>
+          <button class="social-btn" onclick="doSocialLogin('Google')">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18L12.048 13.56c-.806.54-1.836.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/><path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+          <button class="social-btn" onclick="doSocialLogin('Apple')">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M12.47 0c.06.87-.25 1.73-.72 2.38-.48.65-1.26 1.17-2.01 1.11-.07-.85.27-1.7.72-2.3C10.96.53 11.79.03 12.47 0zM15.6 13.37c-.37.85-.55 1.23-1.02 1.99-.67 1.07-1.61 2.4-2.78 2.41-1.04.01-1.3-.66-2.71-.65-1.41.01-1.7.67-2.74.66-1.16-.01-2.05-1.22-2.72-2.29-1.86-2.97-2.06-6.46-.91-8.32.82-1.34 2.1-2.12 3.32-2.12 1.24 0 2.01.65 3.03.65.99 0 1.59-.65 3.01-.65 1.09 0 2.23.58 3.05 1.59-2.68 1.47-2.24 5.31.47 6.73z"/></svg>
+            Continue with Apple
+          </button>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div id="form-signup" style="display:none">
+          <div class="input-group">
+            <label>Full name</label>
+            <input type="text" id="signup-name" placeholder="Your name">
+          </div>
+          <div class="input-group">
+            <label>Email address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com">
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Create a password">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doSignUp()" style="margin-bottom:20px">Create account</button>
+          <div class="divider"><div class="divider-line"></div><span class="divider-text">or continue with</span><div class="divider-line"></div></div>
+          <button class="social-btn" onclick="doSocialLogin('Google')">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18L12.048 13.56c-.806.54-1.836.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/><path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+          <p style="font-size:0.72rem;color:var(--moon2);text-align:center;margin-top:16px;line-height:1.5">By signing up, you agree to our <span style="color:var(--violet-l)">Terms of Service</span> and <span style="color:var(--violet-l)">Privacy Policy</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: ONBOARDING (multi-step)
+  ═══════════════════════════════════════════ -->
+  <div id="screen-onboarding" class="screen">
+    <div style="flex:1;display:flex;flex-direction:column;padding:0 24px">
+      <!-- Step indicator -->
+      <div style="padding-top:52px;padding-bottom:32px">
+        <div style="display:flex;gap:8px;margin-bottom:32px" id="step-dots">
+          <div style="height:4px;flex:1;border-radius:2px;background:var(--violet);transition:all 0.3s" id="dot-0"></div>
+          <div style="height:4px;flex:1;border-radius:2px;background:rgba(255,255,255,0.1);transition:all 0.3s" id="dot-1"></div>
+          <div style="height:4px;flex:1;border-radius:2px;background:rgba(255,255,255,0.1);transition:all 0.3s" id="dot-2"></div>
+        </div>
+
+        <!-- Step 0: Goals -->
+        <div id="ob-step-0">
+          <p style="font-size:0.75rem;color:var(--violet-l);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">Step 1 of 3</p>
+          <h2 style="margin-bottom:8px">What brings you to Serenity?</h2>
+          <p style="color:var(--moon2);font-size:0.85rem;margin-bottom:28px">Select all that apply — we'll tailor your journey</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="goal-grid">
+            <div class="goal-card selected" data-goal="stress" onclick="toggleGoal(this,'stress')">
+              <div class="goal-icon">🌊</div>
+              <div class="goal-label">Reduce Stress</div>
+              <div class="goal-sub">Calm the mind, quiet the noise</div>
+            </div>
+            <div class="goal-card" data-goal="sleep" onclick="toggleGoal(this,'sleep')">
+              <div class="goal-icon">🌙</div>
+              <div class="goal-label">Better Sleep</div>
+              <div class="goal-sub">Fall asleep faster, wake refreshed</div>
+            </div>
+            <div class="goal-card" data-goal="focus" onclick="toggleGoal(this,'focus')">
+              <div class="goal-icon">🎯</div>
+              <div class="goal-label">Sharpen Focus</div>
+              <div class="goal-sub">Train attention and clarity</div>
+            </div>
+            <div class="goal-card" data-goal="anxiety" onclick="toggleGoal(this,'anxiety')">
+              <div class="goal-icon">💚</div>
+              <div class="goal-label">Ease Anxiety</div>
+              <div class="goal-sub">Ground yourself in the present</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Experience -->
+        <div id="ob-step-1" style="display:none">
+          <p style="font-size:0.75rem;color:var(--violet-l);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">Step 2 of 3</p>
+          <h2 style="margin-bottom:8px">How familiar are you with meditation?</h2>
+          <p style="color:var(--moon2);font-size:0.85rem;margin-bottom:28px">We'll adjust difficulty and guidance accordingly</p>
+          <div style="display:flex;flex-direction:column;gap:12px" id="exp-group">
+            <div class="goal-card selected" style="flex-direction:row;text-align:left;gap:14px" data-exp="beginner" onclick="selectExp(this,'beginner')">
+              <div class="goal-icon">🌱</div>
+              <div><div class="goal-label">Complete Beginner</div><div class="goal-sub">New to meditation or tried it a few times</div></div>
+            </div>
+            <div class="goal-card" style="flex-direction:row;text-align:left;gap:14px" data-exp="intermediate" onclick="selectExp(this,'intermediate')">
+              <div class="goal-icon">🌿</div>
+              <div><div class="goal-label">Some Experience</div><div class="goal-sub">I meditate occasionally, learning more</div></div>
+            </div>
+            <div class="goal-card" style="flex-direction:row;text-align:left;gap:14px" data-exp="advanced" onclick="selectExp(this,'advanced')">
+              <div class="goal-icon">🌳</div>
+              <div><div class="goal-label">Regular Practitioner</div><div class="goal-sub">I meditate daily or weekly with intent</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Schedule -->
+        <div id="ob-step-2" style="display:none">
+          <p style="font-size:0.75rem;color:var(--violet-l);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">Step 3 of 3</p>
+          <h2 style="margin-bottom:8px">Build your routine</h2>
+          <p style="color:var(--moon2);font-size:0.85rem;margin-bottom:28px">Small steps, profound change</p>
+
+          <div style="margin-bottom:24px">
+            <p style="font-size:0.82rem;font-weight:500;margin-bottom:12px;color:var(--moon2)">Daily reminder time</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="time-group">
+              <div class="chip chip-active" data-time="morning" onclick="selectTime(this,'morning')">🌅 Morning</div>
+              <div class="chip chip-neutral" data-time="afternoon" onclick="selectTime(this,'afternoon')">☀️ Afternoon</div>
+              <div class="chip chip-neutral" data-time="evening" onclick="selectTime(this,'evening')">🌆 Evening</div>
+            </div>
+          </div>
+
+          <div>
+            <p style="font-size:0.82rem;font-weight:500;margin-bottom:12px;color:var(--moon2)">Preferred session length</p>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px" id="dur-group">
+              <div class="chip chip-active" data-dur="5" onclick="selectDur(this,'5')">5 min</div>
+              <div class="chip chip-neutral" data-dur="10" onclick="selectDur(this,'10')">10 min</div>
+              <div class="chip chip-neutral" data-dur="20" onclick="selectDur(this,'20')">20 min</div>
+              <div class="chip chip-neutral" data-dur="30" onclick="selectDur(this,'30')">30 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;padding-bottom:40px;display:flex;gap:12px">
+        <button id="ob-back" class="btn btn-ghost" onclick="obBack()" style="display:none;min-width:80px">← Back</button>
+        <button id="ob-next" class="btn btn-primary" onclick="obNext()" style="flex:1">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: HOME
+  ═══════════════════════════════════════════ -->
+  <div id="screen-home" class="screen">
+    <div class="status-bar">
+      <span class="status-time" id="status-time">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" opacity="0.6"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4" y="2" width="3" height="10" rx="1"/><rect x="8" y="0" width="3" height="12" rx="1"/><rect x="12" y="-1" width="3" height="12" rx="1" opacity="0.3"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" opacity="0.6"><path d="M8 2.5a6 6 0 014.5 2L14 3a8 8 0 00-12 0l1.5 1.5A6 6 0 018 2.5zM8 5.5a3 3 0 012.1.9L11.5 5A5 5 0 004.5 5l1.4 1.4A3 3 0 018 5.5z"/><circle cx="8" cy="9" r="1.5"/></svg>
+        🔋
+      </div>
+    </div>
+
+    <div class="scroll-body" style="padding:0 20px 90px">
+      <!-- Greeting -->
+      <div style="margin-bottom:24px">
+        <p style="font-size:0.82rem;color:var(--moon2);margin-bottom:4px" id="home-greeting">Good morning ☀️</p>
+        <h2 id="home-username" style="margin-bottom:16px">Welcome, Aisha</h2>
+
+        <!-- Streak -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(196,165,90,0.1);border:1px solid rgba(196,165,90,0.2);border-radius:var(--r2)">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:1.5rem">🔥</span>
+              <span class="serif" style="font-size:2rem;font-weight:300;color:var(--gold)" id="streak-count">14</span>
+              <span style="font-size:0.82rem;color:var(--gold);opacity:0.8">day streak</span>
+            </div>
+            <p style="font-size:0.75rem;color:var(--moon2)">Keep the momentum alive today</p>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:0.72rem;color:var(--moon2)">This week</div>
+            <div style="display:flex;gap:4px;margin-top:4px">
+              <div style="width:10px;height:10px;border-radius:2px;background:var(--gold);opacity:0.9"></div>
+              <div style="width:10px;height:10px;border-radius:2px;background:var(--gold);opacity:0.9"></div>
+              <div style="width:10px;height:10px;border-radius:2px;background:var(--gold);opacity:0.9"></div>
+              <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,0.1)"></div>
+              <div style="width:10px;height:10px;border-radius:2px;background:var(--gold);opacity:0.9"></div>
+              <div style="width:10px;height:10px;border-radius:2px;background:var(--gold);opacity:0.9"></div>
+              <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,0.1)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mood check-in -->
+      <div style="margin-bottom:28px">
+        <div class="section-header">
+          <h3>How are you feeling?</h3>
+        </div>
+        <div class="mood-row" id="mood-checkin-row">
+          <div class="mood-btn" onclick="selectMood(this,1)"><span class="emoji">😞</span><span class="label">Rough</span></div>
+          <div class="mood-btn" onclick="selectMood(this,2)"><span class="emoji">😐</span><span class="label">Okay</span></div>
+          <div class="mood-btn" onclick="selectMood(this,3)"><span class="emoji">😊</span><span class="label">Good</span></div>
+          <div class="mood-btn" onclick="selectMood(this,4)"><span class="emoji">😄</span><span class="label">Great</span></div>
+          <div class="mood-btn" onclick="selectMood(this,5)"><span class="emoji">🤩</span><span class="label">Amazing</span></div>
+        </div>
+      </div>
+
+      <!-- AI Picks -->
+      <div style="margin-bottom:28px">
+        <div class="section-header">
+          <h3>✨ AI Picks for You</h3>
+          <span class="see-all" onclick="goTo('explore')">See all</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px" id="ai-picks-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div style="margin-bottom:28px">
+        <div class="section-header"><h3>Your Journey</h3><span class="see-all" onclick="goTo('progress')">Details</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:var(--r);padding:14px;text-align:center">
+            <div class="serif" style="font-size:1.8rem;font-weight:300;color:var(--violet-l)" id="stat-mins">287</div>
+            <div style="font-size:0.68rem;color:var(--moon2);margin-top:2px">Minutes</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:var(--r);padding:14px;text-align:center">
+            <div class="serif" style="font-size:1.8rem;font-weight:300;color:var(--sage-l)" id="stat-sessions">32</div>
+            <div style="font-size:0.68rem;color:var(--moon2);margin-top:2px">Sessions</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:var(--r);padding:14px;text-align:center">
+            <div class="serif" style="font-size:1.8rem;font-weight:300;color:var(--gold)" id="stat-avg">4.6</div>
+            <div style="font-size:0.68rem;color:var(--moon2);margin-top:2px">Avg rating</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insight -->
+      <div style="margin-bottom:28px">
+        <div class="section-header"><h3>🧠 This Week's Insight</h3></div>
+        <div class="insight-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="font-size:1rem">🤖</span>
+            <span style="font-size:0.72rem;color:var(--violet-l);font-weight:500;letter-spacing:0.04em;text-transform:uppercase">Serenity AI</span>
+          </div>
+          <p class="ai-bubble" id="insight-text" style="border:none;background:none;padding:0;font-size:0.95rem">
+            You feel 1.8 points calmer after your sleep sessions. Evenings work beautifully for you — your highest-rated sessions all happen after 9pm. Try the Body Scan tonight.
+          </p>
+          <button class="btn btn-ghost btn-sm" style="margin-top:14px;width:100%" onclick="generateNewInsight()">Generate new insight</button>
+        </div>
+      </div>
+
+      <!-- Continue section -->
+      <div style="margin-bottom:16px">
+        <div class="section-header"><h3>All Sessions</h3><span class="see-all" onclick="goTo('explore')">Browse</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px" id="all-sessions-home">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: EXPLORE
+  ═══════════════════════════════════════════ -->
+  <div id="screen-explore" class="screen">
+    <div class="status-bar">
+      <span class="status-time" id="exp-time">9:41</span>
+      <div></div>
+    </div>
+    <div style="padding:0 20px;flex-shrink:0">
+      <h2 style="margin-bottom:16px">Explore</h2>
+      <div class="input-group" style="margin-bottom:12px">
+        <input type="text" id="search-input" placeholder="🔍  Search sessions..." oninput="filterSessions()" style="border-radius:100px;padding-left:20px">
+      </div>
+      <div class="cat-scroll" style="margin-bottom:16px" id="cat-filters">
+        <div class="chip chip-active" data-cat="all" onclick="filterCat(this,'all')">All</div>
+        <div class="chip chip-neutral" data-cat="sleep" onclick="filterCat(this,'sleep')">🌙 Sleep</div>
+        <div class="chip chip-neutral" data-cat="stress" onclick="filterCat(this,'stress')">🌊 Stress</div>
+        <div class="chip chip-neutral" data-cat="focus" onclick="filterCat(this,'focus')">🎯 Focus</div>
+        <div class="chip chip-neutral" data-cat="anxiety" onclick="filterCat(this,'anxiety')">💚 Anxiety</div>
+        <div class="chip chip-neutral" data-cat="breathwork" onclick="filterCat(this,'breathwork')">🌬️ Breathwork</div>
+      </div>
+    </div>
+    <div class="scroll-body" style="padding:0 20px 90px" id="sessions-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: PROGRESS
+  ═══════════════════════════════════════════ -->
+  <div id="screen-progress" class="screen">
+    <div class="status-bar"><span class="status-time">9:41</span><div></div></div>
+    <div class="scroll-body" style="padding:0 20px 90px">
+      <h2 style="margin-bottom:20px">Your Progress</h2>
+
+      <!-- Big stats -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
+        <div style="background:linear-gradient(135deg,rgba(122,90,154,0.2),rgba(90,106,170,0.15));border:1px solid rgba(160,122,192,0.2);border-radius:var(--r2);padding:18px">
+          <div style="font-size:0.7rem;color:var(--moon2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Current Streak</div>
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <span class="serif" style="font-size:2.8rem;font-weight:300;color:var(--gold)">14</span>
+            <span style="font-size:0.82rem;color:var(--gold)">🔥 days</span>
+          </div>
+          <div style="font-size:0.72rem;color:var(--moon2);margin-top:4px">Personal best: 21 days</div>
+          <div class="prog-bar" style="margin-top:10px"><div class="prog-fill" style="width:67%"></div></div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(90,122,106,0.2),rgba(80,110,90,0.15));border:1px solid rgba(90,122,106,0.3);border-radius:var(--r2);padding:18px">
+          <div style="font-size:0.7rem;color:var(--moon2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Total Minutes</div>
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <span class="serif" style="font-size:2.8rem;font-weight:300;color:var(--sage-l)">287</span>
+            <span style="font-size:0.82rem;color:var(--sage-l)">min</span>
+          </div>
+          <div style="font-size:0.72rem;color:var(--moon2);margin-top:4px">Goal: 300 min this month</div>
+          <div class="prog-bar" style="margin-top:10px"><div class="prog-fill" style="width:96%;background:linear-gradient(90deg,var(--sage),var(--sage-l))"></div></div>
+        </div>
+      </div>
+
+      <!-- Weekly chart -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="section-header" style="margin-bottom:16px">
+          <h3>This Week</h3>
+          <span style="font-size:0.75rem;color:var(--moon2)">Mon – Sun</span>
+        </div>
+        <div class="mini-chart" id="week-chart"></div>
+        <div class="chart-labels" id="week-labels"></div>
+      </div>
+
+      <!-- Mood trend -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="section-header" style="margin-bottom:16px"><h3>Mood Trend</h3><span style="font-size:0.75rem;color:var(--moon2)">Last 14 days</span></div>
+        <div style="position:relative;height:80px;margin-bottom:8px">
+          <svg width="100%" height="80" id="mood-chart-svg" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="moodGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(160,122,192,0.3)"/>
+                <stop offset="100%" stop-color="rgba(160,122,192,0)"/>
+              </linearGradient>
+            </defs>
+            <path id="mood-path" fill="url(#moodGrad)" stroke="rgba(160,122,192,0.7)" stroke-width="2"/>
+            <path id="mood-line" fill="none" stroke="var(--violet-l)" stroke-width="2"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--moon2)">
+          <span>2 weeks ago</span><span>Today</span>
+        </div>
+      </div>
+
+      <!-- Calendar heatmap -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="section-header" style="margin-bottom:16px"><h3>30-Day Calendar</h3></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:0.65rem;color:var(--moon2)">M</span><span style="font-size:0.65rem;color:var(--moon2)">T</span><span style="font-size:0.65rem;color:var(--moon2)">W</span><span style="font-size:0.65rem;color:var(--moon2)">T</span><span style="font-size:0.65rem;color:var(--moon2)">F</span><span style="font-size:0.65rem;color:var(--moon2)">S</span><span style="font-size:0.65rem;color:var(--moon2)">S</span>
+        </div>
+        <div class="heatmap" id="heatmap-grid"></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:12px">
+          <span style="font-size:0.7rem;color:var(--moon2)">Less</span>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,0.05)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(122,90,154,0.2)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(122,90,154,0.4)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(160,122,192,0.6)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--violet-l)"></div>
+          <span style="font-size:0.7rem;color:var(--moon2)">More</span>
+        </div>
+      </div>
+
+      <!-- Milestones -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="section-header" style="margin-bottom:16px"><h3>Milestones</h3></div>
+        <div style="display:flex;flex-direction:column;gap:12px" id="milestones-list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Recent sessions -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom:12px"><h3>Recent Sessions</h3></div>
+        <div id="recent-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: PROFILE
+  ═══════════════════════════════════════════ -->
+  <div id="screen-profile" class="screen">
+    <div class="status-bar"><span class="status-time">9:41</span><div></div></div>
+    <div class="scroll-body" style="padding:0 20px 90px">
+
+      <!-- Profile header -->
+      <div style="text-align:center;padding:20px 0 32px">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--violet),#5a6aaa);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 14px;border:3px solid rgba(160,122,192,0.3)" id="profile-avatar-big">AK</div>
+        <h2 id="profile-name-big" style="margin-bottom:4px">Aisha Khan</h2>
+        <p style="font-size:0.82rem;color:var(--moon2)" id="profile-email-big">aisha@example.com</p>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+          <span class="badge badge-gold">🔥 14 day streak</span>
+          <span class="badge badge-violet">⭐ 32 sessions</span>
+        </div>
+      </div>
+
+      <!-- Settings sections -->
+      <div class="card" style="margin-bottom:16px">
+        <p style="font-size:0.72rem;color:var(--moon2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px">Account</p>
+        <div class="menu-item" onclick="showToast('Edit profile coming soon')">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(122,90,154,0.15)">✏️</div>
+            <div><div class="menu-label">Edit Profile</div></div>
+          </div>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="showToast('Notifications updated!')">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(196,165,90,0.15)">🔔</div>
+            <div><div class="menu-label">Notifications</div><div class="menu-sub">Daily at 8:00 AM</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="menu-item" onclick="openGoalsModal()">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(90,122,106,0.15)">🎯</div>
+            <div><div class="menu-label">Your Goals</div><div class="menu-sub" id="goals-sub">Stress, Sleep</div></div>
+          </div>
+          <span class="menu-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <p style="font-size:0.72rem;color:var(--moon2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px">Preferences</p>
+        <div class="menu-item">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(90,106,170,0.15)">⏱️</div>
+            <div><div class="menu-label">Session Length</div><div class="menu-sub">10 minutes</div></div>
+          </div>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(196,112,122,0.15)">🌙</div>
+            <div><div class="menu-label">Dark Theme</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="menu-item" onclick="showToast('Downloading for offline use...')">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(90,122,106,0.15)">📥</div>
+            <div><div class="menu-label">Download Sessions</div><div class="menu-sub">For offline listening</div></div>
+          </div>
+          <span class="menu-arrow">›</span>
+        </div>
+      </div>
+
+      <!-- AI Settings -->
+      <div class="card" style="margin-bottom:16px">
+        <p style="font-size:0.72rem;color:var(--moon2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px">AI Settings</p>
+        <div class="menu-item">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(122,90,154,0.15)">🤖</div>
+            <div><div class="menu-label">AI Recommendations</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(196,165,90,0.15)">🧠</div>
+            <div><div class="menu-label">Weekly Insights</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="menu-item" onclick="openApiModal()">
+          <div class="menu-item-left">
+            <div class="menu-icon" style="background:rgba(90,106,170,0.15)">🔑</div>
+            <div><div class="menu-label">OpenAI API Key</div><div class="menu-sub" id="api-key-status">Using built-in demo</div></div>
+          </div>
+          <span class="menu-arrow">›</span>
+        </div>
+      </div>
+
+      <!-- Premium -->
+      <div style="background:linear-gradient(135deg,rgba(196,165,90,0.15),rgba(196,165,90,0.05));border:1px solid rgba(196,165,90,0.25);border-radius:var(--r2);padding:20px;margin-bottom:16px">
+        <div style="font-size:1.2rem;margin-bottom:8px">⭐ Serenity Premium</div>
+        <p style="font-size:0.82rem;color:var(--moon2);margin-bottom:16px;line-height:1.5">Unlimited AI sessions, custom scripts, advanced insights, and offline downloads.</p>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <div style="text-align:center;flex:1"><div style="font-size:1.1rem;font-weight:500;color:var(--gold)">$9.99</div><div style="font-size:0.7rem;color:var(--moon2)">/ month</div></div>
+          <div style="width:1px;background:rgba(255,255,255,0.1)"></div>
+          <div style="text-align:center;flex:1"><div style="font-size:1.1rem;font-weight:500;color:var(--gold)">$59.99</div><div style="font-size:0.7rem;color:var(--moon2)">/ year</div></div>
+        </div>
+        <button class="btn btn-full" style="background:linear-gradient(135deg,var(--gold),#a87c30);color:var(--night);font-weight:500" onclick="showToast('Stripe checkout launching...')">Upgrade to Premium</button>
+      </div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="menu-item" onclick="showToast('Privacy policy loaded')">
+          <div class="menu-item-left"><div class="menu-label" style="color:var(--moon2)">Privacy Policy</div></div>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="showToast('Help center opened')">
+          <div class="menu-item-left"><div class="menu-label" style="color:var(--moon2)">Help & Support</div></div>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="doSignOut()">
+          <div class="menu-item-left"><div class="menu-label" style="color:var(--rose)">Sign Out</div></div>
+          <span class="menu-arrow" style="color:var(--rose)">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: PLAYER
+  ═══════════════════════════════════════════ -->
+  <div id="screen-player" class="screen">
+    <div class="player-bg" id="player-bg"></div>
+    <!-- Color orbs -->
+    <div class="player-orb" id="orb1" style="width:200px;height:200px;top:-60px;left:-60px;background:rgba(122,90,154,0.25)"></div>
+    <div class="player-orb" id="orb2" style="width:160px;height:160px;bottom:20%;right:-40px;background:rgba(90,106,170,0.2);animation-delay:-3s"></div>
+
+    <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:20px">
+      <!-- Top bar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;margin-bottom:8px">
+        <button class="btn btn-ghost btn-sm" onclick="closePlayer()" style="padding:8px 14px;font-size:0.8rem">← Close</button>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Saved to favorites ♡')" style="padding:8px 14px;font-size:1rem">♡</button>
+      </div>
+
+      <!-- Session info -->
+      <div style="text-align:center;margin-bottom:8px">
+        <div id="player-cat-badge" class="session-cat-badge" style="margin:0 auto 12px">Sleep</div>
+        <h2 id="player-title" style="color:#fff;margin-bottom:4px;font-size:1.6rem">Body Scan</h2>
+        <p style="font-size:0.82rem;color:rgba(255,255,255,0.55)" id="player-instructor">with Sarah Chen</p>
+      </div>
+
+      <!-- AI Script -->
+      <div style="flex:0 0 auto;margin-bottom:12px">
+        <div style="background:rgba(255,255,255,0.06);border-radius:var(--r2);padding:14px;max-height:90px;overflow-y:auto" id="player-script-box">
+          <div class="ai-thinking" id="script-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span style="font-size:0.78rem;color:var(--moon2);margin-left:6px">Generating your meditation...</span></div>
+          <p id="player-script-text" style="font-family:'Cormorant Garamond',serif;font-size:0.95rem;line-height:1.7;color:rgba(255,255,255,0.8);display:none"></p>
+        </div>
+      </div>
+
+      <!-- Breathing circle -->
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:8px 0">
+        <div style="position:relative;width:180px;height:180px">
+          <!-- Pulse rings -->
+          <div id="pulse-ring1" style="position:absolute;inset:-20px;border-radius:50%;border:1px solid rgba(160,122,192,0.2);animation:pulse-ring 4s ease-out infinite"></div>
+          <div id="pulse-ring2" style="position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(160,122,192,0.15);animation:pulse-ring 4s ease-out infinite 1s"></div>
+          <!-- Main breathing circle -->
+          <div id="breath-circle" style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(160,122,192,0.5),rgba(90,90,180,0.3));border:1px solid rgba(160,122,192,0.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;transition:transform 0.1s">
+            <div style="font-size:1.8rem" id="breath-icon">☁️</div>
+            <div style="font-size:0.75rem;color:rgba(255,255,255,0.7);font-weight:500;letter-spacing:0.06em;text-transform:uppercase" id="breath-text">Breathe In</div>
+          </div>
+        </div>
+        <p style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:14px" id="breath-counter">Breath 1 of ∞</p>
+      </div>
+
+      <!-- Time display -->
+      <div style="text-align:center;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+          <div class="waveform" id="player-waveform">
+            <div class="wave-bar" style="height:8px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:20px"></div><div class="wave-bar" style="height:16px"></div><div class="wave-bar" style="height:22px"></div><div class="wave-bar" style="height:14px"></div><div class="wave-bar" style="height:8px"></div>
+          </div>
+        </div>
+        <div class="serif" style="font-size:2.8rem;font-weight:300;color:#fff;margin-top:4px" id="timer-display">10:00</div>
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.4)" id="timer-label">Remaining</div>
+      </div>
+
+      <!-- Scrubber -->
+      <div style="margin-bottom:16px;padding:0 4px">
+        <input type="range" id="scrubber" min="0" max="100" value="0" oninput="scrubTo(this.value)" style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:rgba(255,255,255,0.4)">
+          <span id="time-elapsed">0:00</span>
+          <span id="time-total">10:00</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:8px">
+        <button onclick="skipBack()" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:0.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;transition:all 0.2s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6l-8.5 6z"/></svg>
+          <span style="font-size:0.55rem;opacity:0.7">15s</span>
+        </button>
+        <button id="play-pause-btn" onclick="togglePlay()" style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--violet),#5a6aaa);border:none;color:#fff;font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(122,90,154,0.5);transition:all 0.2s">
+          ▶
+        </button>
+        <button onclick="skipForward()" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:0.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;transition:all 0.2s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18 6h-2v12h2zm-3.5 6L6 6v12l8.5-6z"/></svg>
+          <span style="font-size:0.55rem;opacity:0.7">15s</span>
+        </button>
+      </div>
+
+      <!-- End session button -->
+      <button class="btn btn-ghost btn-full btn-sm" onclick="endSession()" style="margin-bottom:24px;border-color:rgba(255,255,255,0.1)">
+        ✓ End Session
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN: ADMIN PANEL
+  ═══════════════════════════════════════════ -->
+  <div id="screen-admin" class="screen">
+    <div class="status-bar"><span class="status-time">9:41</span><div style="font-size:0.7rem;color:var(--violet-l)">ADMIN</div></div>
+    <div class="scroll-body" style="padding:0 20px 30px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <h2>Admin Panel</h2>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('home')">← Exit</button>
+      </div>
+
+      <!-- Admin Stats -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px">
+        <div style="background:rgba(255,255,255,0.05);border-radius:var(--r);padding:14px">
+          <div style="font-size:0.68rem;color:var(--moon2);margin-bottom:4px">TOTAL USERS</div>
+          <div class="serif" style="font-size:2rem;font-weight:300;color:var(--violet-l)">1,247</div>
+          <div style="font-size:0.7rem;color:var(--sage-l);margin-top:2px">+18 today</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:var(--r);padding:14px">
+          <div style="font-size:0.68rem;color:var(--moon2);margin-bottom:4px">SESSIONS TODAY</div>
+          <div class="serif" style="font-size:2rem;font-weight:300;color:var(--sage-l)">348</div>
+          <div style="font-size:0.7rem;color:var(--sage-l);margin-top:2px">+12% vs yesterday</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:var(--r);padding:14px">
+          <div style="font-size:0.68rem;color:var(--moon2);margin-bottom:4px">AVG RATING</div>
+          <div class="serif" style="font-size:2rem;font-weight:300;color:var(--gold)">4.7★</div>
+          <div style="font-size:0.7rem;color:var(--moon2);margin-top:2px">All time</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:var(--r);padding:14px">
+          <div style="font-size:0.68rem;color:var(--moon2);margin-bottom:4px">CONTENT</div>
+          <div class="serif" style="font-size:2rem;font-weight:300;color:var(--moon)">20</div>
+          <div style="font-size:0.7rem;color:var(--moon2);margin-top:2px">Published sessions</div>
+        </div>
+      </div>
+
+      <!-- Admin tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:16px" id="admin-tabs">
+        <div class="chip chip-active" onclick="adminTab(this,'content')">Content</div>
+        <div class="chip chip-neutral" onclick="adminTab(this,'users')">Users</div>
+        <div class="chip chip-neutral" onclick="adminTab(this,'notify')">Notify</div>
+      </div>
+
+      <!-- Content Tab -->
+      <div id="admin-content-tab">
+        <div class="upload-zone" onclick="document.getElementById('upload-file').click()" style="margin-bottom:16px">
+          <input type="file" id="upload-file" accept=".mp3,.m4a" onchange="handleUpload(this)">
+          <div style="font-size:2rem;margin-bottom:8px">🎵</div>
+          <div style="font-weight:500;margin-bottom:4px">Upload Meditation Audio</div>
+          <div style="font-size:0.78rem;color:var(--moon2)">MP3 or M4A · Max 50MB</div>
+        </div>
+
+        <!-- Upload form (shown after file selection) -->
+        <div id="upload-form" style="display:none" class="card">
+          <h3 style="margin-bottom:16px">New Session Details</h3>
+          <div class="input-group"><label>Session Title</label><input type="text" id="new-title" placeholder="e.g. Morning Calm"></div>
+          <div class="input-group"><label>Category</label>
+            <select id="new-cat">
+              <option value="stress">Stress Relief</option>
+              <option value="sleep">Better Sleep</option>
+              <option value="focus">Focus</option>
+              <option value="anxiety">Anxiety</option>
+              <option value="breathwork">Breathwork</option>
+            </select>
+          </div>
+          <div class="input-group"><label>Duration (minutes)</label><input type="number" id="new-dur" placeholder="10"></div>
+          <div class="input-group"><label>Instructor Name</label><input type="text" id="new-instructor" placeholder="e.g. Sarah Chen"></div>
+          <div class="input-group"><label>Difficulty</label>
+            <select id="new-diff">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('upload-form').style.display='none'">Cancel</button>
+            <button class="btn btn-primary" style="flex:1" onclick="publishSession()">Publish Session</button>
+          </div>
+        </div>
+
+        <!-- Sessions table -->
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px"><h3>Published Sessions</h3></div>
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="admin-sessions-table">
+              <thead>
+                <tr><th>Title</th><th>Category</th><th>Duration</th><th>Rating</th><th>Status</th><th></th></tr>
+              </thead>
+              <tbody id="admin-table-body">
+                <!-- populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="admin-users-tab" style="display:none">
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px"><h3>Recent Users</h3></div>
+          <div id="admin-users-list"></div>
+        </div>
+      </div>
+
+      <!-- Notifications Tab -->
+      <div id="admin-notify-tab" style="display:none">
+        <div class="card">
+          <h3 style="margin-bottom:16px">Send Push Notification</h3>
+          <div class="input-group"><label>Title</label><input type="text" id="notif-title" placeholder="e.g. Daily reminder"></div>
+          <div class="input-group"><label>Message</label><input type="text" id="notif-body" placeholder="Time to find your calm..."></div>
+          <div class="input-group"><label>Send to</label>
+            <select id="notif-target">
+              <option value="all">All Users</option>
+              <option value="inactive">Inactive (3+ days)</option>
+              <option value="streak">Streak users</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="sendNotification()">Send Notification 📨</button>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3 style="margin-bottom:12px">Notification History</h3>
+          <div id="notif-history">
+            <div class="notif-item">
+              <div class="notif-icon" style="background:rgba(122,90,154,0.2)">🧘</div>
+              <div class="notif-body">
+                <div class="notif-title">Your weekly insight is ready</div>
+                <div class="notif-text">Sent to all users · 1,247 delivered</div>
+                <div class="notif-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon" style="background:rgba(196,165,90,0.2)">🔥</div>
+              <div class="notif-body">
+                <div class="notif-title">Don't break your streak!</div>
+                <div class="notif-text">Sent to inactive users · 312 delivered</div>
+                <div class="notif-time">Yesterday, 7:00 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BOTTOM NAVIGATION
+  ═══════════════════════════════════════════ -->
+  <nav id="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" id="nav-explore" onclick="goTo('explore')">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Explore</span>
+    </div>
+    <div class="nav-item" id="nav-progress" onclick="goTo('progress')">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Progress</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="goTo('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       MODALS
+  ═══════════════════════════════════════════ -->
+
+  <!-- Rating Modal -->
+  <div class="modal-overlay" id="rating-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div style="text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:12px">🧘</div>
+        <h3 style="margin-bottom:6px">Session Complete</h3>
+        <p style="font-size:0.82rem;color:var(--moon2);margin-bottom:24px" id="rating-session-name">How was Morning Calm?</p>
+
+        <div style="margin-bottom:20px">
+          <p style="font-size:0.78rem;color:var(--moon2);margin-bottom:10px">How was your session?</p>
+          <div class="stars" style="justify-content:center" id="star-row">
+            <span class="star" onclick="rateStar(1)">⭐</span>
+            <span class="star" onclick="rateStar(2)">⭐</span>
+            <span class="star" onclick="rateStar(3)">⭐</span>
+            <span class="star" onclick="rateStar(4)">⭐</span>
+            <span class="star" onclick="rateStar(5)">⭐</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px">
+          <p style="font-size:0.78rem;color:var(--moon2);margin-bottom:10px">How do you feel now?</p>
+          <div class="mood-row" id="post-mood-row">
+            <div class="mood-btn" onclick="selectPostMood(this,1)"><span class="emoji">😞</span></div>
+            <div class="mood-btn" onclick="selectPostMood(this,2)"><span class="emoji">😐</span></div>
+            <div class="mood-btn" onclick="selectPostMood(this,3)"><span class="emoji">😊</span></div>
+            <div class="mood-btn" onclick="selectPostMood(this,4)"><span class="emoji">😄</span></div>
+            <div class="mood-btn" onclick="selectPostMood(this,5)"><span class="emoji">🤩</span></div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="saveRating()">Save & Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div class="modal-overlay" id="api-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="margin-bottom:8px">OpenAI API Key</h3>
+      <p style="font-size:0.82rem;color:var(--moon2);margin-bottom:20px;line-height:1.5">Add your own API key to generate real AI meditation scripts. Without one, Serenity uses its built-in scripts.</p>
+      <div class="input-group" style="margin-bottom:16px">
+        <label>API Key</label>
+        <input type="password" id="api-key-input" placeholder="sk-...">
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('api-modal')">Cancel</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveApiKey()">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals Modal -->
+  <div class="modal-overlay" id="goals-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 style="margin-bottom:8px">Your Goals</h3>
+      <p style="font-size:0.82rem;color:var(--moon2);margin-bottom:20px">Select what you're working on</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px" id="goals-modal-grid">
+        <div class="goal-card selected" data-g="stress" onclick="toggleGoalModal(this,'stress')"><div class="goal-icon">🌊</div><div class="goal-label">Stress</div></div>
+        <div class="goal-card selected" data-g="sleep" onclick="toggleGoalModal(this,'sleep')"><div class="goal-icon">🌙</div><div class="goal-label">Sleep</div></div>
+        <div class="goal-card" data-g="focus" onclick="toggleGoalModal(this,'focus')"><div class="goal-icon">🎯</div><div class="goal-label">Focus</div></div>
+        <div class="goal-card" data-g="anxiety" onclick="toggleGoalModal(this,'anxiety')"><div class="goal-icon">💚</div><div class="goal-label">Anxiety</div></div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveGoals()">Update Goals</button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATABASE (localStorage-backed)
+// ═══════════════════════════════════════════════════════════
+
+const DB = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem('sn_'+k)); } catch { return null; } },
+  set: (k, v) => localStorage.setItem('sn_'+k, JSON.stringify(v)),
+  del: (k) => localStorage.removeItem('sn_'+k)
+};
+
+// ═══════════════════════════════════════════════════════════
+// SEED DATA
+// ═══════════════════════════════════════════════════════════
+const SESSIONS = [
+  { id:'s1', title:'Morning Calm', cat:'stress', dur:600, instructor:'Sarah Chen', diff:'beginner', rating:4.8, plays:2341, tags:['morning','beginner'] },
+  { id:'s2', title:'Sleep Wave', cat:'sleep', dur:1200, instructor:'James Park', diff:'beginner', rating:4.9, plays:3102, tags:['evening','sleep'] },
+  { id:'s3', title:'Focus Flow', cat:'focus', dur:900, instructor:'Maya Patel', diff:'intermediate', rating:4.6, plays:1876, tags:['work','morning'] },
+  { id:'s4', title:'Anxiety Release', cat:'anxiety', dur:720, instructor:'Sarah Chen', diff:'beginner', rating:4.7, plays:2108, tags:['anxiety','calm'] },
+  { id:'s5', title:'Box Breathing', cat:'breathwork', dur:300, instructor:'David Lee', diff:'beginner', rating:4.5, plays:4201, tags:['quick','breathwork'] },
+  { id:'s6', title:'Deep Sleep Journey', cat:'sleep', dur:1800, instructor:'Emma Wilson', diff:'beginner', rating:4.9, plays:2890, tags:['deep','evening'] },
+  { id:'s7', title:'Midday Reset', cat:'stress', dur:300, instructor:'James Park', diff:'beginner', rating:4.3, plays:1543, tags:['quick','work'] },
+  { id:'s8', title:'Clarity Meditation', cat:'focus', dur:600, instructor:'Maya Patel', diff:'intermediate', rating:4.7, plays:1290, tags:['clarity','morning'] },
+  { id:'s9', title:'Body Scan', cat:'sleep', dur:1200, instructor:'Sarah Chen', diff:'beginner', rating:4.8, plays:3450, tags:['body','evening'] },
+  { id:'s10', title:'4-7-8 Breathwork', cat:'breathwork', dur:480, instructor:'David Lee', diff:'beginner', rating:4.6, plays:2230, tags:['breathwork','quick'] },
+  { id:'s11', title:'Stress Melt', cat:'stress', dur:900, instructor:'Emma Wilson', diff:'intermediate', rating:4.5, plays:987, tags:['stress','afternoon'] },
+  { id:'s12', title:'Panic Relief', cat:'anxiety', dur:420, instructor:'Sarah Chen', diff:'beginner', rating:4.9, plays:1780, tags:['anxiety','urgent'] },
+  { id:'s13', title:'Productivity Boost', cat:'focus', dur:600, instructor:'James Park', diff:'intermediate', rating:4.4, plays:1100, tags:['focus','work'] },
+  { id:'s14', title:'Evening Wind Down', cat:'sleep', dur:900, instructor:'Maya Patel', diff:'beginner', rating:4.7, plays:2100, tags:['evening','calm'] },
+  { id:'s15', title:'Loving Kindness', cat:'anxiety', dur:720, instructor:'Emma Wilson', diff:'intermediate', rating:4.8, plays:1450, tags:['compassion','deep'] },
+  { id:'s16', title:'Power Nap', cat:'sleep', dur:600, instructor:'David Lee', diff:'beginner', rating:4.3, plays:870, tags:['nap','quick'] },
+  { id:'s17', title:'Work Stress SOS', cat:'stress', dur:300, instructor:'Sarah Chen', diff:'beginner', rating:4.6, plays:3200, tags:['quick','work'] },
+  { id:'s18', title:'Deep Focus', cat:'focus', dur:1200, instructor:'Maya Patel', diff:'advanced', rating:4.5, plays:760, tags:['advanced','focus'] },
+  { id:'s19', title:'Gratitude Practice', cat:'anxiety', dur:600, instructor:'Emma Wilson', diff:'beginner', rating:4.7, plays:1320, tags:['gratitude','morning'] },
+  { id:'s20', title:'Ocean Breathwork', cat:'breathwork', dur:900, instructor:'David Lee', diff:'intermediate', rating:4.4, plays:980, tags:['breathwork','calm'] }
+];
+
+const AI_SCRIPTS = [
+  "Find a comfortable position and gently close your eyes. Take a slow, deep breath in through your nose... hold for just a moment... and release softly through your mouth. With each breath, feel your body becoming heavier, more relaxed. The tension in your shoulders melts downward. The thoughts of the day drift like clouds across an open sky — you notice them, but they do not hold you. Breathe in peace. Breathe out everything that no longer serves you. You are here. You are safe. You are exactly where you need to be.",
+  "Welcome to this moment of stillness. Begin by grounding yourself — feel the weight of your body, the support beneath you. Breathe in for four counts... two, three, four. Hold gently... two, three, four. Release slowly... two, three, four, six, eight. With each cycle, your nervous system softens. Anxiety is simply energy — and breath is its transformer. You have the power within you right now to shift from storm to stillness.",
+  "Close your eyes and imagine a vast, calm ocean. The waves are your thoughts — they rise, they crest, they fall. You are not the wave. You are the vast, still water beneath it. Breathe naturally. Notice any tension in your jaw... your forehead... your hands... and let it dissolve like morning mist. Your focus sharpens when you stop chasing it. Sink into this quiet. Let clarity rise naturally, like light through still water.",
+  "Place one hand on your heart and one on your belly. Feel them rise and fall with each breath. Breathe into your belly first — feel it expand like a gentle balloon. Then fill your chest. At the top, a moment of fullness. Then a slow, complete exhale. This breath belongs entirely to you. In this moment, nothing is required of you except this — to breathe, to be, to rest in the simple miracle of being alive.",
+  "Begin by breathing in through your nose for four counts... hold for seven... exhale through your mouth for eight. This ancient pattern activates your parasympathetic nervous system — your body's natural peace response. Again: in for four... hold for seven... out for eight. With each round, you are literally changing your biology. Calm is not a luxury. It is your birthright. And breath is the key."
+];
+
+const AI_INSIGHTS = [
+  "You consistently rate sessions 4.5★ or higher when you meditate before 9am. Your mind is clearest at dawn — try anchoring your practice to your morning coffee.",
+  "Your mood improves an average of 1.8 points after sleep meditations. Evening sessions work beautifully for you — the Body Scan is your highest-rated session type.",
+  "You've completed 14 sessions this month — that places you in the top 22% of Serenity users. Your consistency is remarkable. Consistency matters more than duration.",
+  "On days you meditate, your logged mood averages 3.9 out of 5. On days you skip, it averages 2.7. The data is clear: your practice is working.",
+  "Short sessions (5–7 minutes) have a 94% completion rate for you. You're more likely to finish what you start when sessions are brief and focused.",
+  "Your anxiety sessions are rated highest on Wednesday and Thursday — consider scheduling those days intentionally for deeper practice.",
+  "You've meditated for 287 total minutes. That's nearly 5 hours of dedicated presence. Each minute was an investment in your nervous system's long-term health."
+];
+
+const DUMMY_USERS = [
+  { name:'Aisha Khan', email:'aisha@example.com', streak:14, minutes:287, sessions:32, goals:['stress','sleep'] },
+  { name:'James Park', email:'james@example.com', streak:7, minutes:142, sessions:18, goals:['focus','anxiety'] },
+  { name:'Sofia Rodriguez', email:'sofia@example.com', streak:21, minutes:410, sessions:45, goals:['sleep'] },
+  { name:'Marcus Chen', email:'marcus@example.com', streak:3, minutes:89, sessions:11, goals:['stress','focus'] },
+  { name:'Priya Watkins', email:'priya@example.com', streak:30, minutes:620, sessions:72, goals:['anxiety'] },
+  { name:'Lucas Martinez', email:'lucas@example.com', streak:1, minutes:45, sessions:6, goals:['stress','sleep','focus'] },
+  { name:'Zara Ahmed', email:'zara@example.com', streak:9, minutes:198, sessions:24, goals:['focus'] },
+  { name:'Noah Thompson', email:'noah@example.com', streak:0, minutes:22, sessions:3, goals:['anxiety','sleep'] },
+  { name:'Isabella Moore', email:'isabella@example.com', streak:12, minutes:256, sessions:31, goals:['stress'] },
+  { name:'David Singh', email:'david@example.com', streak:5, minutes:110, sessions:14, goals:['focus','anxiety'] }
+];
+
+const MILESTONES = [
+  { id:'m1', icon:'🌱', title:'First Step', desc:'Completed your first session', unlocked:true },
+  { id:'m2', icon:'🔥', title:'Week Warrior', desc:'7-day streak', unlocked:true },
+  { id:'m3', icon:'⏱️', title:'100 Minutes', desc:'100 total minutes meditated', unlocked:true },
+  { id:'m4', icon:'🌙', title:'Sleep Master', desc:'Completed 10 sleep sessions', unlocked:true },
+  { id:'m5', icon:'🏆', title:'Two Weeks', desc:'14-day streak', unlocked:true },
+  { id:'m6', icon:'💎', title:'Month Devotee', desc:'30-day streak', unlocked:false },
+  { id:'m7', icon:'⭐', title:'50 Sessions', desc:'Completed 50 sessions', unlocked:false },
+  { id:'m8', icon:'🧘', title:'Zen Master', desc:'500 total minutes', unlocked:false }
+];
+
+const WEEK_DATA = [18, 0, 25, 12, 30, 20, 10]; // Mon-Sun, minutes
+const WEEK_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MOOD_DATA = [2,2,3,3,4,3,4,4,3,5,4,4,5,4]; // 14 days
+
+const CAT_COLORS = {
+  sleep: 'linear-gradient(135deg,#0f1a38,#1a2a5a)',
+  stress: 'linear-gradient(135deg,#1e0f38,#2a1a52)',
+  focus: 'linear-gradient(135deg,#0f1f18,#1a2f28)',
+  anxiety: 'linear-gradient(135deg,#2a0f10,#3a1a1c)',
+  breathwork: 'linear-gradient(135deg,#0f1828,#1a2840)'
+};
+const CAT_ICONS = { sleep:'🌙', stress:'🌊', focus:'🎯', anxiety:'💚', breathwork:'🌬️' };
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let currentScreen = 'splash';
+let currentUser = null;
+let selectedGoals = ['stress'];
+let selectedExp = 'beginner';
+let selectedTime = 'morning';
+let selectedDur = '5';
+let obStep = 0;
+let playerSession = null;
+let playerTimer = null;
+let playerSeconds = 0;
+let playerTotalSeconds = 600;
+let isPlaying = false;
+let breathPhase = 0;
+let breathTimer = null;
+let breathCount = 0;
+let currentRating = 0;
+let postMoodSelected = 0;
+let preMoodSelected = 0;
+let currentCat = 'all';
+let currentSearchTerm = '';
+let apiKey = '';
+let generatingInsight = false;
+
+// ═══════════════════════════════════════════════════════════
+// SCREEN NAV
+// ═══════════════════════════════════════════════════════════
+function goTo(screen) {
+  const prev = document.getElementById('screen-'+currentScreen);
+  const next = document.getElementById('screen-'+screen);
+  if (!next) return;
+  prev.classList.add('slide-out');
+  setTimeout(() => { prev.classList.remove('active','slide-out'); }, 400);
+  next.classList.add('active');
+  currentScreen = screen;
+  const navScreens = ['home','explore','progress','profile'];
+  if (navScreens.includes(screen)) {
+    document.getElementById('bottom-nav').classList.add('visible');
+    navScreens.forEach(s => {
+      document.getElementById('nav-'+s).classList.toggle('active', s === screen);
+    });
+  } else {
+    document.getElementById('bottom-nav').classList.remove('visible');
+  }
+  if (screen === 'home') renderHome();
+  if (screen === 'explore') renderExplore();
+  if (screen === 'progress') renderProgress();
+  if (screen === 'profile') renderProfile();
+  if (screen === 'admin') renderAdmin();
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('form-signin').style.display = tab === 'signin' ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('tab-signin').style.background = tab === 'signin' ? 'rgba(122,90,154,0.4)' : 'transparent';
+  document.getElementById('tab-signin').style.color = tab === 'signin' ? '#fff' : 'var(--moon2)';
+  document.getElementById('tab-signup').style.background = tab === 'signup' ? 'rgba(122,90,154,0.4)' : 'transparent';
+  document.getElementById('tab-signup').style.color = tab === 'signup' ? '#fff' : 'var(--moon2)';
+}
+
+function doSignIn() {
+  const email = document.getElementById('signin-email').value.trim();
+  const pass = document.getElementById('signin-password').value;
+  if (!email) { showToast('Please enter your email'); return; }
+  if (!pass) { showToast('Please enter your password'); return; }
+  const saved = DB.get('user');
+  if (saved && saved.email === email) {
+    currentUser = saved;
+  } else {
+    const dummy = DUMMY_USERS.find(u => u.email === email) || { name: email.split('@')[0], email, streak:0, minutes:0, sessions:0, goals:['stress'] };
+    currentUser = { ...dummy, password: pass };
+    DB.set('user', currentUser);
+  }
+  apiKey = DB.get('apiKey') || '';
+  goTo('home');
+}
+
+function doSignUp() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pass = document.getElementById('signup-password').value;
+  if (!name) { showToast('Please enter your name'); return; }
+  if (!email) { showToast('Please enter your email'); return; }
+  if (!pass || pass.length < 6) { showToast('Password must be 6+ characters'); return; }
+  currentUser = { name, email, password: pass, streak:0, minutes:0, sessions:0, goals:[] };
+  DB.set('user', currentUser);
+  goTo('onboarding');
+}
+
+function doSocialLogin(provider) {
+  currentUser = { name:'Demo User', email:'demo@serenity.app', streak:0, minutes:0, sessions:0, goals:['stress'] };
+  DB.set('user', currentUser);
+  showToast(`Signed in with ${provider}`);
+  setTimeout(() => goTo('onboarding'), 800);
+}
+
+function doSignOut() {
+  currentUser = null;
+  DB.del('user');
+  stopPlayer();
+  goTo('auth');
+  showToast('Signed out. See you soon 🌙');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════════════════
+function toggleGoal(el, goal) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!selectedGoals.includes(goal)) selectedGoals.push(goal);
+  } else {
+    selectedGoals = selectedGoals.filter(g => g !== goal);
+  }
+}
+
+function selectExp(el, exp) {
+  document.querySelectorAll('#exp-group .goal-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedExp = exp;
+}
+
+function selectTime(el, time) {
+  document.querySelectorAll('#time-group .chip').forEach(c => { c.className = 'chip chip-neutral'; });
+  el.className = 'chip chip-active';
+  selectedTime = time;
+}
+
+function selectDur(el, dur) {
+  document.querySelectorAll('#dur-group .chip').forEach(c => { c.className = 'chip chip-neutral'; });
+  el.className = 'chip chip-active';
+  selectedDur = dur;
+}
+
+function showObStep(step) {
+  ['ob-step-0','ob-step-1','ob-step-2'].forEach((id,i) => {
+    document.getElementById(id).style.display = i === step ? 'block' : 'none';
+    document.getElementById('dot-'+i).style.background = i <= step ? 'var(--violet)' : 'rgba(255,255,255,0.1)';
+  });
+  document.getElementById('ob-back').style.display = step > 0 ? 'block' : 'none';
+  document.getElementById('ob-next').textContent = step === 2 ? 'Start my journey ✨' : 'Continue →';
+}
+
+function obNext() {
+  if (obStep < 2) {
+    obStep++;
+    showObStep(obStep);
+  } else {
+    if (selectedGoals.length === 0) selectedGoals = ['stress'];
+    currentUser.goals = selectedGoals;
+    currentUser.experience = selectedExp;
+    currentUser.reminderTime = selectedTime;
+    currentUser.preferredDur = parseInt(selectedDur);
+    DB.set('user', currentUser);
+    goTo('home');
+  }
+}
+
+function obBack() {
+  if (obStep > 0) { obStep--; showObStep(obStep); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════════════
+function renderHome() {
+  if (!currentUser) return;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening 🌙';
+  document.getElementById('home-greeting').textContent = greet;
+  document.getElementById('home-username').textContent = 'Welcome, ' + (currentUser.name || 'Friend').split(' ')[0];
+  document.getElementById('streak-count').textContent = currentUser.streak || 14;
+  document.getElementById('stat-mins').textContent = currentUser.minutes || 287;
+  document.getElementById('stat-sessions').textContent = currentUser.sessions || 32;
+
+  // AI Picks
+  const goals = currentUser.goals || ['stress'];
+  const picks = SESSIONS.filter(s => goals.includes(s.cat)).slice(0, 3);
+  const fallback = SESSIONS.slice(0,3);
+  const recs = picks.length >= 2 ? picks : fallback;
+  document.getElementById('ai-picks-list').innerHTML = recs.map(s => sessionRowHTML(s)).join('');
+
+  // All sessions preview
+  document.getElementById('all-sessions-home').innerHTML = SESSIONS.slice(0,4).map(s => sessionRowHTML(s)).join('');
+
+  // Random insight
+  document.getElementById('insight-text').textContent = AI_INSIGHTS[Math.floor(Math.random() * AI_INSIGHTS.length)];
+}
+
+function sessionRowHTML(s) {
+  const mins = Math.floor(s.dur / 60);
+  return `<div onclick="openSession('${s.id}')" style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:var(--r);cursor:pointer;transition:all 0.2s" onmouseenter="this.style.background='rgba(255,255,255,0.07)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'">
+    <div style="width:48px;height:48px;border-radius:12px;background:${CAT_COLORS[s.cat]};display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">${CAT_ICONS[s.cat]}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:0.9rem;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.title}</div>
+      <div style="font-size:0.72rem;color:var(--moon2)">${mins} min · ${s.cat}</div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <div style="font-size:0.78rem;color:var(--gold)">⭐ ${s.rating}</div>
+    </div>
+  </div>`;
+}
+
+function selectMood(el, val) {
+  document.querySelectorAll('#mood-checkin-row .mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  preMoodSelected = val;
+  const moodLabels = ['','Rough','Okay','Good','Great','Amazing'];
+  showToast(`Mood logged: ${moodLabels[val]} ${el.querySelector('.emoji').textContent}`);
+  // AI recommends based on mood
+  updateRecsForMood(val);
+}
+
+function updateRecsForMood(mood) {
+  let catPref;
+  if (mood <= 2) catPref = ['anxiety','stress'];
+  else if (mood === 3) catPref = ['stress','focus'];
+  else catPref = ['focus','sleep'];
+  const recs = SESSIONS.filter(s => catPref.includes(s.cat)).slice(0,3);
+  document.getElementById('ai-picks-list').innerHTML = recs.map(s => sessionRowHTML(s)).join('');
+}
+
+async function generateNewInsight() {
+  const btn = event.target;
+  btn.textContent = '...';
+  btn.disabled = true;
+  await new Promise(r => setTimeout(r, 1200));
+  document.getElementById('insight-text').textContent = AI_INSIGHTS[Math.floor(Math.random() * AI_INSIGHTS.length)];
+  btn.textContent = 'Generate new insight';
+  btn.disabled = false;
+  showToast('New insight generated ✨');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPLORE
+// ═══════════════════════════════════════════════════════════
+function renderExplore() {
+  renderSessionsGrid(SESSIONS);
+}
+
+function filterCat(el, cat) {
+  document.querySelectorAll('#cat-filters .chip').forEach(c => c.className = 'chip chip-neutral');
+  el.className = 'chip chip-active';
+  currentCat = cat;
+  filterSessions();
+}
+
+function filterSessions() {
+  const term = (document.getElementById('search-input')?.value || '').toLowerCase();
+  let filtered = SESSIONS;
+  if (currentCat !== 'all') filtered = filtered.filter(s => s.cat === currentCat);
+  if (term) filtered = filtered.filter(s => s.title.toLowerCase().includes(term) || s.cat.toLowerCase().includes(term) || s.instructor.toLowerCase().includes(term));
+  renderSessionsGrid(filtered);
+}
+
+function renderSessionsGrid(sessions) {
+  const grid = document.getElementById('sessions-grid');
+  if (!grid) return;
+  if (sessions.length === 0) {
+    grid.innerHTML = `<div style="text-align:center;padding:40px;color:var(--moon2)"><div style="font-size:2rem;margin-bottom:12px">🔍</div><p>No sessions found</p></div>`;
+    return;
+  }
+  grid.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:8px">` +
+    sessions.map(s => {
+      const mins = Math.floor(s.dur / 60);
+      return `<div class="session-card" onclick="openSession('${s.id}')">
+        <div class="session-card-bg" style="background:${CAT_COLORS[s.cat]};min-height:150px">
+          <div class="session-cat-badge">${CAT_ICONS[s.cat]} ${s.cat}</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:#fff;margin-bottom:4px;text-shadow:0 2px 8px rgba(0,0,0,0.5)">${s.title}</div>
+          <div class="session-meta">
+            <span>${mins} min</span>
+            <span>⭐ ${s.rating}</span>
+          </div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.5);margin-top:2px">${s.instructor}</div>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PLAYER
+// ═══════════════════════════════════════════════════════════
+function openSession(id) {
+  playerSession = SESSIONS.find(s => s.id === id);
+  if (!playerSession) return;
+  stopPlayer();
+  playerTotalSeconds = playerSession.dur;
+  playerSeconds = 0;
+  isPlaying = false;
+  breathCount = 0;
+
+  document.getElementById('player-title').textContent = playerSession.title;
+  document.getElementById('player-instructor').textContent = 'with ' + playerSession.instructor;
+  document.getElementById('player-cat-badge').textContent = CAT_ICONS[playerSession.cat] + ' ' + playerSession.cat;
+  document.getElementById('timer-display').textContent = formatTime(playerTotalSeconds);
+  document.getElementById('time-total').textContent = formatTime(playerTotalSeconds);
+  document.getElementById('time-elapsed').textContent = '0:00';
+  document.getElementById('scrubber').value = 0;
+  document.getElementById('play-pause-btn').textContent = '▶';
+  document.getElementById('script-loading').style.display = 'flex';
+  document.getElementById('player-script-text').style.display = 'none';
+  document.getElementById('rating-session-name').textContent = `How was ${playerSession.title}?`;
+
+  // Set orb colors by category
+  const orbColors = { sleep:'rgba(40,80,180,0.3)', stress:'rgba(122,60,180,0.3)', focus:'rgba(40,140,100,0.25)', anxiety:'rgba(180,80,80,0.25)', breathwork:'rgba(40,100,160,0.3)' };
+  document.getElementById('orb1').style.background = orbColors[playerSession.cat] || 'rgba(122,90,154,0.25)';
+
+  goTo('player');
+
+  // Generate AI script
+  setTimeout(() => generateScript(), 800);
+}
+
+async function generateScript() {
+  const box = document.getElementById('player-script-box');
+  const loading = document.getElementById('script-loading');
+  const text = document.getElementById('player-script-text');
+
+  if (apiKey && apiKey.startsWith('sk-')) {
+    try {
+      const prompt = `You are a calm, professional meditation guide. Write a 150-word guided meditation script for a ${currentUser?.experience || 'beginner'} meditator. Category: ${playerSession.cat}. Session: ${playerSession.title}. Tone: gentle, reassuring, present-tense. Include a breathing technique. Write only the script, no introduction.`;
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: 'claude-haiku-20240307', max_tokens: 300, messages: [{ role: 'user', content: prompt }] })
+      });
+      const data = await resp.json();
+      const script = data.content?.[0]?.text || getDummyScript();
+      showScript(script, loading, text);
+      return;
+    } catch (e) { /* fall through to dummy */ }
+  }
+  // Simulate "AI" generation
+  await new Promise(r => setTimeout(r, 600));
+  showScript(getDummyScript(), loading, text);
+}
+
+function getDummyScript() {
+  const cats = { stress: 0, anxiety: 1, focus: 2, sleep: 3, breathwork: 4 };
+  const idx = cats[playerSession?.cat] ?? Math.floor(Math.random() * AI_SCRIPTS.length);
+  return AI_SCRIPTS[idx % AI_SCRIPTS.length];
+}
+
+function showScript(script, loading, text) {
+  loading.style.display = 'none';
+  text.style.display = 'block';
+  text.textContent = '';
+  const words = script.split(' ');
+  let i = 0;
+  function addWord() {
+    if (i < words.length) { text.textContent += (i > 0 ? ' ' : '') + words[i++]; setTimeout(addWord, 40); }
+  }
+  addWord();
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  document.getElementById('play-pause-btn').textContent = isPlaying ? '⏸' : '▶';
+  if (isPlaying) {
+    startTimer();
+    startBreathing();
+  } else {
+    clearInterval(playerTimer);
+    clearTimeout(breathTimer);
+  }
+}
+
+function startTimer() {
+  clearInterval(playerTimer);
+  playerTimer = setInterval(() => {
+    playerSeconds++;
+    if (playerSeconds >= playerTotalSeconds) {
+      clearInterval(playerTimer);
+      endSession();
+      return;
+    }
+    const remaining = playerTotalSeconds - playerSeconds;
+    document.getElementById('timer-display').textContent = formatTime(remaining);
+    document.getElementById('time-elapsed').textContent = formatTime(playerSeconds);
+    document.getElementById('time-total').textContent = formatTime(playerTotalSeconds);
+    const pct = (playerSeconds / playerTotalSeconds) * 100;
+    document.getElementById('scrubber').value = pct;
+  }, 1000);
+}
+
+function startBreathing() {
+  const phases = [
+    { text:'Breathe In', icon:'🌬️', duration:4000, scale:'scale(1.2)' },
+    { text:'Hold', icon:'⏸', duration:2000, scale:'scale(1.2)' },
+    { text:'Breathe Out', icon:'💨', duration:6000, scale:'scale(0.95)' },
+    { text:'Rest', icon:'☁️', duration:1000, scale:'scale(1)' }
+  ];
+  let pi = 0;
+  function nextPhase() {
+    if (!isPlaying) return;
+    const p = phases[pi % phases.length];
+    const circle = document.getElementById('breath-circle');
+    document.getElementById('breath-text').textContent = p.text;
+    document.getElementById('breath-icon').textContent = p.icon;
+    circle.style.transform = p.scale;
+    circle.style.transition = `transform ${p.duration/1000}s ease`;
+    if (pi % 4 === 0) { breathCount++; document.getElementById('breath-counter').textContent = `Breath ${breathCount}`; }
+    pi++;
+    breathTimer = setTimeout(nextPhase, p.duration);
+  }
+  nextPhase();
+}
+
+function skipBack() { playerSeconds = Math.max(0, playerSeconds - 15); }
+function skipForward() { playerSeconds = Math.min(playerTotalSeconds - 1, playerSeconds + 15); }
+function scrubTo(val) {
+  playerSeconds = Math.floor((val / 100) * playerTotalSeconds);
+  document.getElementById('timer-display').textContent = formatTime(playerTotalSeconds - playerSeconds);
+}
+
+function stopPlayer() {
+  clearInterval(playerTimer);
+  clearTimeout(breathTimer);
+  isPlaying = false;
+}
+
+function closePlayer() {
+  stopPlayer();
+  goTo('home');
+}
+
+function endSession() {
+  stopPlayer();
+  // Update user stats
+  if (currentUser) {
+    const minsDone = Math.floor(playerSeconds / 60) || Math.floor(playerTotalSeconds / 60);
+    currentUser.minutes = (currentUser.minutes || 0) + minsDone;
+    currentUser.sessions = (currentUser.sessions || 0) + 1;
+    currentUser.streak = (currentUser.streak || 0) + (playerSeconds > 60 ? 1 : 0);
+    DB.set('user', currentUser);
+    // Save to progress log
+    const logs = DB.get('progressLog') || [];
+    logs.push({ sessionId: playerSession?.id, title: playerSession?.title, mins: minsDone, date: new Date().toISOString(), cat: playerSession?.cat });
+    DB.set('progressLog', logs.slice(-50));
+  }
+  openModal('rating-modal');
+}
+
+// ═══════════════════════════════════════════════════════════
+// RATING
+// ═══════════════════════════════════════════════════════════
+function rateStar(n) {
+  currentRating = n;
+  document.querySelectorAll('#star-row .star').forEach((s,i) => {
+    s.classList.toggle('lit', i < n);
+  });
+}
+
+function selectPostMood(el, val) {
+  document.querySelectorAll('#post-mood-row .mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  postMoodSelected = val;
+}
+
+function saveRating() {
+  const ratings = DB.get('ratings') || [];
+  ratings.push({ sessionId: playerSession?.id, stars: currentRating, postMood: postMoodSelected, preMood: preMoodSelected, date: new Date().toISOString() });
+  DB.set('ratings', ratings);
+  closeModal('rating-modal');
+  currentRating = 0;
+  postMoodSelected = 0;
+  document.querySelectorAll('#star-row .star').forEach(s => s.classList.remove('lit'));
+  document.querySelectorAll('#post-mood-row .mood-btn').forEach(b => b.classList.remove('selected'));
+  const msgs = ['Great session! 🧘','Well done! Keep going 🔥','Every minute counts ⭐','You did it! Rest well 🌙'];
+  showToast(msgs[Math.floor(Math.random()*msgs.length)]);
+  goTo('home');
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════════════════════
+function renderProgress() {
+  // Week chart
+  const maxMin = Math.max(...WEEK_DATA, 1);
+  document.getElementById('week-chart').innerHTML = WEEK_DATA.map((v,i) => {
+    const h = (v / maxMin) * 100;
+    return `<div class="chart-bar${i===6?' today':''}" title="${v} min" style="height:${h}%" onclick="showToast('${WEEK_DAYS[i]}: ${v} minutes')"></div>`;
+  }).join('');
+  document.getElementById('week-labels').innerHTML = WEEK_DAYS.map(d => `<div class="chart-label">${d.slice(0,1)}</div>`).join('');
+
+  // Mood chart SVG path
+  const pts = MOOD_DATA.map((v, i) => {
+    const x = (i / (MOOD_DATA.length - 1)) * 300;
+    const y = 80 - ((v - 1) / 4) * 70;
+    return { x, y };
+  });
+  const pathD = pts.map((p,i) => (i===0?`M${p.x},${p.y}`:`L${p.x},${p.y}`)).join(' ');
+  const fillD = `M0,80 ${pts.map(p=>`L${p.x},${p.y}`).join(' ')} L300,80 Z`;
+  document.getElementById('mood-path').setAttribute('d', fillD);
+  document.getElementById('mood-line').setAttribute('d', pathD);
+
+  // Heatmap
+  const heatData = Array.from({length:35}, (_,i) => {
+    const r = Math.random();
+    if (i > 30) return 0;
+    return r < 0.2 ? 0 : r < 0.5 ? 1 : r < 0.75 ? 2 : r < 0.9 ? 3 : 4;
+  });
+  document.getElementById('heatmap-grid').innerHTML = heatData.map(v => `<div class="heat-cell${v?` l${v}`:''}"></div>`).join('');
+
+  // Milestones
+  document.getElementById('milestones-list').innerHTML = MILESTONES.map(m => `
+    <div style="display:flex;align-items:center;gap:12px;opacity:${m.unlocked?1:0.4}">
+      <div style="width:44px;height:44px;border-radius:12px;background:${m.unlocked?'rgba(196,165,90,0.15)':'rgba(255,255,255,0.05)'};display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:1px solid ${m.unlocked?'rgba(196,165,90,0.3)':'rgba(255,255,255,0.08)'}">
+        ${m.unlocked?m.icon:'🔒'}
+      </div>
+      <div style="flex:1">
+        <div style="font-size:0.88rem;font-weight:500;margin-bottom:2px">${m.title}</div>
+        <div style="font-size:0.72rem;color:var(--moon2)">${m.desc}</div>
+      </div>
+      ${m.unlocked?`<span class="badge badge-gold">Earned</span>`:''}
+    </div>`).join('');
+
+  // Recent sessions from log
+  const logs = DB.get('progressLog') || [];
+  const recentHtml = logs.length ? logs.slice(-5).reverse().map(l => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+      <div style="width:36px;height:36px;border-radius:10px;background:${CAT_COLORS[l.cat]||'rgba(122,90,154,0.2)'};display:flex;align-items:center;justify-content:center;font-size:1rem">${CAT_ICONS[l.cat]||'🧘'}</div>
+      <div style="flex:1"><div style="font-size:0.85rem;font-weight:500">${l.title||'Session'}</div><div style="font-size:0.7rem;color:var(--moon2)">${l.mins} min · ${new Date(l.date).toLocaleDateString()}</div></div>
+    </div>`).join('') :
+    `<div style="text-align:center;padding:20px;color:var(--moon2);font-size:0.85rem">No sessions yet — start meditating to see your history!</div>`;
+  document.getElementById('recent-list').innerHTML = recentHtml;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════
+function renderProfile() {
+  if (!currentUser) return;
+  const initials = (currentUser.name || 'U').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('profile-avatar-big').textContent = initials;
+  document.getElementById('profile-name-big').textContent = currentUser.name || 'User';
+  document.getElementById('profile-email-big').textContent = currentUser.email || '';
+  const goals = currentUser.goals || [];
+  document.getElementById('goals-sub').textContent = goals.length ? goals.map(g => g.charAt(0).toUpperCase()+g.slice(1)).join(', ') : 'None set';
+  const savedKey = DB.get('apiKey');
+  document.getElementById('api-key-status').textContent = savedKey ? 'Custom key active ✓' : 'Using built-in demo';
+}
+
+function openApiModal() {
+  document.getElementById('api-key-input').value = DB.get('apiKey') || '';
+  openModal('api-modal');
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  DB.set('apiKey', key);
+  apiKey = key;
+  closeModal('api-modal');
+  document.getElementById('api-key-status').textContent = key ? 'Custom key active ✓' : 'Using built-in demo';
+  showToast(key ? 'API key saved! AI scripts enabled.' : 'API key cleared');
+}
+
+function openGoalsModal() { openModal('goals-modal'); }
+
+function toggleGoalModal(el, goal) {
+  el.classList.toggle('selected');
+}
+
+function saveGoals() {
+  const selected = Array.from(document.querySelectorAll('#goals-modal-grid .goal-card.selected')).map(el => el.dataset.g);
+  if (currentUser) { currentUser.goals = selected; DB.set('user', currentUser); }
+  closeModal('goals-modal');
+  document.getElementById('goals-sub').textContent = selected.length ? selected.map(g => g.charAt(0).toUpperCase()+g.slice(1)).join(', ') : 'None set';
+  showToast('Goals updated!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════════
+function renderAdmin() {
+  // Sessions table
+  document.getElementById('admin-table-body').innerHTML = SESSIONS.map(s => {
+    const mins = Math.floor(s.dur/60);
+    const published = DB.get('pub_'+s.id) !== false;
+    return `<tr>
+      <td style="font-weight:500">${s.title}</td>
+      <td><span class="badge badge-violet">${s.cat}</span></td>
+      <td>${mins} min</td>
+      <td style="color:var(--gold)">⭐ ${s.rating}</td>
+      <td>
+        <label class="toggle" style="transform:scale(0.85)">
+          <input type="checkbox" ${published?'checked':''} onchange="togglePublish('${s.id}',this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </td>
+      <td><button onclick="showToast('Editing ${s.title}')" style="background:none;border:none;color:var(--violet-l);cursor:pointer;font-size:0.8rem">Edit</button></td>
+    </tr>`;
+  }).join('');
+
+  // Users list
+  document.getElementById('admin-users-list').innerHTML = DUMMY_USERS.map(u => {
+    const initials = u.name.split(' ').map(n=>n[0]).join('').toUpperCase();
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div class="avatar" style="background:linear-gradient(135deg,var(--violet),#5a6aaa)">${initials}</div>
+      <div style="flex:1">
+        <div style="font-size:0.88rem;font-weight:500">${u.name}</div>
+        <div style="font-size:0.72rem;color:var(--moon2)">${u.email}</div>
+      </div>
+      <div style="text-align:right;font-size:0.72rem;color:var(--moon2)">
+        <div>🔥 ${u.streak}d</div>
+        <div>${u.minutes} min</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adminTab(el, tab) {
+  document.querySelectorAll('#admin-tabs .chip').forEach(c => c.className = 'chip chip-neutral');
+  el.className = 'chip chip-active';
+  ['content','users','notify'].forEach(t => {
+    const el2 = document.getElementById('admin-'+t+'-tab');
+    if (el2) el2.style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function togglePublish(id, val) {
+  DB.set('pub_'+id, val);
+  showToast(val ? 'Session published!' : 'Session unpublished');
+}
+
+function handleUpload(input) {
+  if (input.files && input.files[0]) {
+    document.getElementById('upload-form').style.display = 'block';
+    document.getElementById('new-title').value = input.files[0].name.replace('.mp3','').replace('.m4a','');
+    showToast('File ready: ' + input.files[0].name);
+  }
+}
+
+function publishSession() {
+  const title = document.getElementById('new-title').value.trim();
+  if (!title) { showToast('Please enter a title'); return; }
+  const newSession = {
+    id: 's' + (SESSIONS.length + 1),
+    title, cat: document.getElementById('new-cat').value,
+    dur: (parseInt(document.getElementById('new-dur').value)||10) * 60,
+    instructor: document.getElementById('new-instructor').value || 'Serenity Team',
+    diff: document.getElementById('new-diff').value,
+    rating: 4.5, plays: 0, tags: []
+  };
+  SESSIONS.push(newSession);
+  document.getElementById('upload-form').style.display = 'none';
+  document.getElementById('upload-file').value = '';
+  renderAdmin();
+  showToast(`"${title}" published! ✓`);
+}
+
+function sendNotification() {
+  const title = document.getElementById('notif-title').value.trim();
+  const body = document.getElementById('notif-body').value.trim();
+  if (!title || !body) { showToast('Please fill in all fields'); return; }
+  showToast(`Notification sent: "${title}"`);
+  const h = document.getElementById('notif-history');
+  const item = document.createElement('div');
+  item.className = 'notif-item';
+  item.innerHTML = `<div class="notif-icon" style="background:rgba(122,90,154,0.2)">📣</div><div class="notif-body"><div class="notif-title">${title}</div><div class="notif-text">${body}</div><div class="notif-time">Just now</div></div>`;
+  h.prepend(item);
+  document.getElementById('notif-title').value = '';
+  document.getElementById('notif-body').value = '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALS / TOAST
+// ═══════════════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+function updateStatusTime() {
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  document.querySelectorAll('.status-time').forEach(el => el.textContent = t);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+function init() {
+  updateStatusTime();
+  setInterval(updateStatusTime, 30000);
+
+  // Check if already logged in
+  const savedUser = DB.get('user');
+  apiKey = DB.get('apiKey') || '';
+
+  // Auto-advance splash after 2.5s
+  setTimeout(() => {
+    if (savedUser) {
+      currentUser = savedUser;
+      goTo('home');
+    } else {
+      goTo('auth');
+    }
+  }, 2500);
+}
+
+// Admin shortcut: triple-tap on streak counter
+let tapCount = 0;
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('streak-count')?.addEventListener('click', () => {
+    tapCount++;
+    if (tapCount >= 3) { tapCount = 0; goTo('admin'); showToast('Admin panel opened'); }
+    setTimeout(() => { tapCount = 0; }, 1000);
+  });
+});
+
+init();
+</script>
+</body>
+</html>
